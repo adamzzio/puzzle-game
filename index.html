@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Puzzle Multiplayer</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23E07A5F'/%3E%3Cstop offset='100%25' stop-color='%23F2CC8F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23FAF7F2'/%3E%3Cpath d='M16 20h10a5 5 0 1 1 10 0h10v10a5 5 0 1 1 0 10v10H36a5 5 0 1 0-10 0H16V40a5 5 0 1 0 0-10V20z' fill='url(%23g)' stroke='%233D405B' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- PeerJS dimuat secara dinamis dengan beberapa CDN cadangan (lihat loadPeerJS di bawah) -->
   <style>
     :root {
       --bg: #FAF7F2;
@@ -148,12 +148,6 @@
       background: var(--primary-soft);
     }
 
-    .pill-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
     /* Views */
     .view {
       display: none;
@@ -218,6 +212,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     /* Upload Zone */
@@ -257,7 +252,7 @@
       color: var(--primary);
       display: grid;
       place-items: center;
-      margin-bottom: 12px;
+      margin: 0 auto 12px;
       box-shadow: var(--shadow-sm);
     }
 
@@ -444,6 +439,7 @@
       font-size: 0.88rem;
       font-weight: 600;
       display: none;
+      line-height: 1.45;
     }
 
     .error-banner.visible {
@@ -462,6 +458,7 @@
       display: flex;
       flex-direction: column;
       height: calc(100vh - 64px);
+      height: calc(100dvh - 64px);
       overflow: hidden;
     }
 
@@ -554,6 +551,7 @@
       height: 100%;
       display: block;
       cursor: grab;
+      touch-action: none;
     }
 
     #puzzleCanvas.dragging-piece {
@@ -763,6 +761,8 @@
       pointer-events: none;
       transition: all 220ms ease;
       z-index: 200;
+      max-width: 92vw;
+      text-align: center;
     }
 
     .toast.show {
@@ -789,7 +789,7 @@
 </head>
 <body>
 
-  <!-- Top Navigation Bar -->
+  <!-- Bilah Navigasi Atas -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
@@ -801,35 +801,35 @@
     </div>
 
     <div class="topbar-actions">
-      <button id="quickMusicBtn" class="pill-btn" title="Toggle Cozy Music" aria-label="Toggle Cozy Music">
+      <button id="quickMusicBtn" class="pill-btn" title="Nyalakan/matikan musik santai" aria-label="Nyalakan atau matikan musik santai">
         <span id="musicStateIcon">🎵</span>
-        <span id="musicStateLabel">Music: On</span>
+        <span id="musicStateLabel">Musik: Hidup</span>
       </button>
-      <button id="openSettingsBtn" class="pill-btn" aria-label="Open Settings">
-        ⚙️ <span>Settings</span>
+      <button id="openSettingsBtn" class="pill-btn" aria-label="Buka Pengaturan">
+        ⚙️ <span>Pengaturan</span>
       </button>
     </div>
   </header>
 
-  <!-- VIEW 1: Main Screen (Host Setup) -->
+  <!-- TAMPILAN 1: Layar Utama (Pengaturan Host) -->
   <main id="homeView" class="view active">
     <div class="home-container">
       <section class="hero">
-        <h1>Cozy Collaborative Jigsaw Puzzles</h1>
-        <p>Upload any picture, pick your piece count, share an invite link, and piece it together with friends in real time.</p>
+        <h1>Puzzle Jigsaw Santai Bareng Teman</h1>
+        <p>Unggah gambar apa saja, pilih jumlah kepingan, bagikan tautan undangan, lalu susun bersama teman secara langsung.</p>
       </section>
 
       <div class="setup-grid">
-        <!-- Left Card: Image Upload -->
+        <!-- Kartu Kiri: Unggah Gambar -->
         <div class="card">
           <div class="card-title">
-            <span>1. Choose Puzzle Image</span>
-            <span id="maxSizeLabel" style="font-size:0.8rem;color:var(--text-muted);font-weight:500;">Max 10 MB • JPG, PNG, WebP</span>
+            <span>1. Pilih Gambar Puzzle</span>
+            <span id="maxSizeLabel" style="font-size:0.8rem;color:var(--text-muted);font-weight:500;">Maks 10 MB • JPG, PNG, WebP</span>
           </div>
 
           <input type="file" id="imageFileInput" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden />
 
-          <div id="uploadZone" class="upload-zone" tabindex="0" role="button" aria-label="Upload puzzle image">
+          <div id="uploadZone" class="upload-zone" tabindex="0" role="button" aria-label="Unggah gambar puzzle">
             <div id="uploadPrompt">
               <div class="upload-icon">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -838,178 +838,179 @@
                   <line x1="12" y1="3" x2="12" y2="15"/>
                 </svg>
               </div>
-              <p style="font-weight:700;margin-bottom:4px;">Drop your image here or click to browse</p>
-              <p style="font-size:0.85rem;color:var(--text-muted);">Supports JPG, JPEG, PNG, and WebP</p>
+              <p style="font-weight:700;margin-bottom:4px;">Letakkan gambar di sini atau klik untuk memilih</p>
+              <p style="font-size:0.85rem;color:var(--text-muted);">Mendukung JPG, JPEG, PNG, dan WebP</p>
             </div>
 
             <div id="uploadPreviewWrap" class="upload-preview-wrap" style="display:none;">
-              <img id="uploadPreviewImg" alt="Uploaded puzzle preview" />
+              <img id="uploadPreviewImg" alt="Pratinjau gambar puzzle" />
               <div class="image-meta-bar">
                 <span id="imageDimensionsText">1200 × 800 px</span>
-                <button type="button" id="replaceImageBtn" class="secondary-btn" style="padding:5px 10px;font-size:0.8rem;">Replace Image</button>
+                <button type="button" id="replaceImageBtn" class="secondary-btn" style="padding:5px 10px;font-size:0.8rem;">Ganti Gambar</button>
               </div>
             </div>
           </div>
 
           <div class="sample-row">
-            <span>Or try a cozy preset:</span>
+            <span>Atau coba gambar bawaan:</span>
             <div class="sample-btns">
-              <button type="button" class="sample-chip" data-preset="sunset">🌅 Cozy Sunset</button>
-              <button type="button" class="sample-chip" data-preset="garden">🌿 Tea Garden</button>
-              <button type="button" class="sample-chip" data-preset="cosmos">🪐 Starlight Bay</button>
+              <button type="button" class="sample-chip" data-preset="sunset">🌅 Senja Hangat</button>
+              <button type="button" class="sample-chip" data-preset="garden">🌿 Kebun Teh</button>
+              <button type="button" class="sample-chip" data-preset="cosmos">🪐 Teluk Bintang</button>
             </div>
           </div>
 
           <div id="uploadError" class="error-banner" role="alert"></div>
         </div>
 
-        <!-- Right Card: Room Configuration -->
+        <!-- Kartu Kanan: Konfigurasi Ruangan -->
         <div class="card">
           <div class="card-title">
-            <span>2. Room Setup</span>
+            <span>2. Pengaturan Ruangan</span>
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="hostNameInput">Your Display Name</label>
-            <input type="text" id="hostNameInput" class="text-input" maxlength="24" placeholder="Enter your name..." />
+            <label class="field-label" for="hostNameInput">Nama Tampilan Kamu</label>
+            <input type="text" id="hostNameInput" class="text-input" maxlength="24" placeholder="Masukkan nama..." />
           </div>
 
           <div class="field-group">
-            <label class="field-label">Select Piece Count</label>
-            <div class="piece-options" id="pieceOptionsGrid" role="radiogroup" aria-label="Puzzle piece count">
+            <label class="field-label">Pilih Jumlah Kepingan</label>
+            <div class="piece-options" id="pieceOptionsGrid" role="radiogroup" aria-label="Jumlah kepingan puzzle">
               <button type="button" class="piece-opt selected" data-count="50" role="radio" aria-checked="true">
                 <strong>50</strong>
-                <span>Easy</span>
+                <span>Mudah</span>
               </button>
               <button type="button" class="piece-opt" data-count="100" role="radio" aria-checked="false">
                 <strong>100</strong>
-                <span>Medium</span>
+                <span>Sedang</span>
               </button>
               <button type="button" class="piece-opt" data-count="150" role="radio" aria-checked="false">
                 <strong>150</strong>
-                <span>Medium</span>
+                <span>Sedang</span>
               </button>
               <button type="button" class="piece-opt" data-count="200" role="radio" aria-checked="false">
                 <strong>200</strong>
-                <span>Hard</span>
+                <span>Sulit</span>
               </button>
               <button type="button" class="piece-opt" data-count="250" role="radio" aria-checked="false">
                 <strong>250</strong>
-                <span>Expert</span>
+                <span>Ahli</span>
               </button>
             </div>
           </div>
 
           <button type="button" id="createRoomBtn" class="primary-btn" disabled>
-            🧩 Create Room
+            🧩 Buat Ruangan
           </button>
 
-          <p style="margin-top:12px;font-size:0.82rem;color:var(--text-muted);text-align:center;">
-            Up to <span id="maxPlayersInfo">8</span> players can solve together via your shareable room link.
+          <p style="margin-top:12px;font-size:0.82rem;color:var(--text-muted);text-align:center;line-height:1.45;">
+            Hingga <span id="maxPlayersInfo">8</span> pemain bisa menyusun bersama lewat tautan ruangan milikmu.
+            Jaga halaman ini tetap terbuka selama temanmu bergabung.
           </p>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- VIEW 2: Invited Player Join Screen -->
+  <!-- TAMPILAN 2: Layar Bergabung untuk Pemain Undangan -->
   <section id="joinView" class="view">
     <div class="card join-card">
       <div class="card-title">
-        <span>Join Puzzle Room</span>
-        <span id="joinRoomCodeBadge" class="status-badge">Room</span>
+        <span>Gabung Ruangan Puzzle</span>
+        <span id="joinRoomCodeBadge" class="status-badge">Ruangan</span>
       </div>
       <p id="joinRoomSubtitle" style="color:var(--text-muted);font-size:0.92rem;margin-bottom:18px;">
-        You've been invited to collaborate on a live jigsaw puzzle!
+        Kamu diundang untuk menyusun puzzle jigsaw bersama secara langsung!
       </p>
 
       <div id="joinFormSection">
         <div class="field-group">
-          <label class="field-label" for="guestNameInput">Your Display Name</label>
-          <input type="text" id="guestNameInput" class="text-input" maxlength="24" placeholder="Guest name..." />
+          <label class="field-label" for="guestNameInput">Nama Tampilan Kamu</label>
+          <input type="text" id="guestNameInput" class="text-input" maxlength="24" placeholder="Nama tamu..." />
         </div>
-        <button type="button" id="confirmJoinBtn" class="primary-btn">Join Room</button>
+        <button type="button" id="confirmJoinBtn" class="primary-btn">Gabung Ruangan</button>
       </div>
 
       <div id="joinStatusMsg" style="margin-top:14px;font-size:0.88rem;color:var(--text-muted);text-align:center;"></div>
       <div id="joinErrorBanner" class="error-banner" role="alert"></div>
 
       <div style="margin-top:18px;text-align:center;">
-        <button type="button" id="backToHomeFromJoinBtn" class="secondary-btn">Create a New Puzzle Instead</button>
+        <button type="button" id="backToHomeFromJoinBtn" class="secondary-btn">Buat Puzzle Baru Saja</button>
       </div>
     </div>
   </section>
 
-  <!-- VIEW 3: Active Multiplayer Puzzle Room -->
+  <!-- TAMPILAN 3: Ruangan Puzzle Multiplayer Aktif -->
   <section id="roomView" class="view room-view">
     <div class="room-toolbar">
       <div class="room-status-group">
-        <div class="status-badge" id="connStatusBadge" title="Multiplayer synchronization status">
+        <div class="status-badge" id="connStatusBadge" title="Status sinkronisasi multiplayer">
           <span class="dot" id="connDot"></span>
-          <span id="connStatusText">Connecting...</span>
+          <span id="connStatusText">Menghubungkan...</span>
         </div>
 
         <div class="progress-pill" id="progressPill">0 / 50 (0%)</div>
 
-        <button type="button" id="copyInviteBtn" class="tool-btn" title="Copy shareable room link">
-          🔗 Copy Invite Link
+        <button type="button" id="copyInviteBtn" class="tool-btn" title="Salin tautan ruangan">
+          🔗 Salin Tautan Undangan
         </button>
       </div>
 
       <div class="room-tools-group">
-        <button type="button" id="previewToolBtn" class="tool-btn" title="View original completed image">
-          🖼️ Preview
+        <button type="button" id="previewToolBtn" class="tool-btn" title="Lihat gambar asli yang sudah jadi">
+          🖼️ Pratinjau
         </button>
-        <button type="button" id="organizeToolBtn" class="tool-btn" title="Neatly arrange unplaced pieces">
-          🗂️ Organize
+        <button type="button" id="organizeToolBtn" class="tool-btn" title="Rapikan kepingan yang belum terpasang">
+          🗂️ Rapikan
         </button>
-        <button type="button" id="hintToolBtn" class="tool-btn hint-btn" title="Highlight a random unplaced piece and its target slot">
-          💡 <span id="hintBtnText">Hint (5 left)</span>
+        <button type="button" id="hintToolBtn" class="tool-btn hint-btn" title="Sorot satu kepingan acak beserta posisi tujuannya">
+          💡 <span id="hintBtnText">Petunjuk (5 tersisa)</span>
         </button>
-        <button type="button" id="leaveRoomBtn" class="tool-btn" title="Leave room">
-          🚪 Leave
+        <button type="button" id="leaveRoomBtn" class="tool-btn" title="Keluar dari ruangan">
+          🚪 Keluar
         </button>
       </div>
     </div>
 
     <div class="workspace-shell" id="workspaceShell">
-      <div class="players-floating" id="playersBar" aria-label="Connected players"></div>
+      <div class="players-floating" id="playersBar" aria-label="Pemain yang terhubung"></div>
 
       <canvas id="puzzleCanvas"></canvas>
 
-      <div class="zoom-floating" aria-label="Board zoom controls">
-        <button type="button" id="zoomOutBtn" title="Zoom Out">−</button>
+      <div class="zoom-floating" aria-label="Kontrol zoom papan">
+        <button type="button" id="zoomOutBtn" title="Perkecil">−</button>
         <span id="zoomLevelText">100%</span>
-        <button type="button" id="zoomInBtn" title="Zoom In">+</button>
-        <button type="button" id="resetViewBtn" title="Fit Board to Screen" style="width:auto;padding:0 10px;border-radius:999px;font-size:0.78rem;">Fit</button>
+        <button type="button" id="zoomInBtn" title="Perbesar">+</button>
+        <button type="button" id="resetViewBtn" title="Sesuaikan papan dengan layar" style="width:auto;padding:0 10px;border-radius:999px;font-size:0.78rem;">Pas</button>
       </div>
     </div>
   </section>
 
-  <!-- Preview Modal -->
+  <!-- Modal Pratinjau -->
   <div id="previewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
     <div class="modal-box preview-box">
       <div class="modal-header">
-        <h3 id="previewModalTitle">Completed Image Preview</h3>
-        <button type="button" class="secondary-btn" id="closePreviewBtn">Close</button>
+        <h3 id="previewModalTitle">Pratinjau Gambar Jadi</h3>
+        <button type="button" class="secondary-btn" id="closePreviewBtn">Tutup</button>
       </div>
-      <img id="previewModalImg" alt="Completed puzzle reference" />
-      <p style="font-size:0.84rem;color:var(--text-muted);">Viewing the preview does not affect puzzle progress.</p>
+      <img id="previewModalImg" alt="Gambar acuan puzzle yang sudah jadi" />
+      <p style="font-size:0.84rem;color:var(--text-muted);">Melihat pratinjau tidak memengaruhi progres puzzle.</p>
     </div>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- Modal Pengaturan -->
   <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 id="settingsModalTitle">Settings</h3>
-        <button type="button" class="secondary-btn" id="closeSettingsBtn">Done</button>
+        <h3 id="settingsModalTitle">Pengaturan</h3>
+        <button type="button" class="secondary-btn" id="closeSettingsBtn">Selesai</button>
       </div>
 
       <div class="setting-row">
         <div>
-          <div style="font-weight:700;">Cozy Background Music</div>
-          <div id="audioStatusDetail" style="font-size:0.82rem;color:var(--text-muted);">Gentle instrumental ambient loop</div>
+          <div style="font-weight:700;">Musik Latar Santai</div>
+          <div id="audioStatusDetail" style="font-size:0.82rem;color:var(--text-muted);">Alunan instrumental ambient yang lembut</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="musicToggleInput" checked />
@@ -1019,16 +1020,16 @@
 
       <div class="setting-row">
         <div>
-          <div style="font-weight:700;">Music Volume</div>
-          <div style="font-size:0.82rem;color:var(--text-muted);">Adjust instrumental volume</div>
+          <div style="font-weight:700;">Volume Musik</div>
+          <div style="font-size:0.82rem;color:var(--text-muted);">Atur volume instrumental</div>
         </div>
         <input type="range" id="musicVolumeInput" min="0" max="100" value="45" style="width:130px;accent-color:var(--primary);" />
       </div>
 
       <div class="setting-row">
         <div>
-          <div style="font-weight:700;">Dark Mode</div>
-          <div style="font-size:0.82rem;color:var(--text-muted);">Switch between warm Light and Dark themes</div>
+          <div style="font-weight:700;">Mode Gelap</div>
+          <div style="font-size:0.82rem;color:var(--text-muted);">Ganti antara tema Terang dan Gelap</div>
         </div>
         <label class="switch">
           <input type="checkbox" id="darkModeToggleInput" />
@@ -1038,24 +1039,24 @@
 
       <div class="setting-row">
         <div>
-          <div style="font-weight:700;">Room Player Limit</div>
-          <div style="font-size:0.82rem;color:var(--text-muted);">Default 8 concurrent players</div>
+          <div style="font-weight:700;">Batas Pemain Ruangan</div>
+          <div style="font-size:0.82rem;color:var(--text-muted);">Bawaan 8 pemain sekaligus</div>
         </div>
         <input type="number" id="maxPlayersInput" min="2" max="16" value="8" class="text-input" style="width:76px;padding:6px 10px;text-align:center;" />
       </div>
     </div>
   </div>
 
-  <!-- Completion Modal -->
+  <!-- Modal Selesai -->
   <div id="completionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="completionTitle">
     <div class="modal-box" style="text-align:center;">
       <div style="font-size:2.6rem;margin-bottom:8px;">🎉🧩✨</div>
-      <h3 id="completionTitle" style="font-size:1.45rem;font-weight:800;margin-bottom:6px;">Puzzle Complete!</h3>
-      <p id="completionSubtitle" style="color:var(--text-muted);font-size:0.95rem;">Wonderful teamwork! Every piece is locked in place.</p>
+      <h3 id="completionTitle" style="font-size:1.45rem;font-weight:800;margin-bottom:6px;">Puzzle Selesai!</h3>
+      <p id="completionSubtitle" style="color:var(--text-muted);font-size:0.95rem;">Kerja sama yang luar biasa! Semua kepingan sudah terpasang.</p>
       <div class="celebration-players" id="completionPlayersList"></div>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <button type="button" id="admireBoardBtn" class="secondary-btn">Admire Completed Puzzle</button>
-        <button type="button" id="newPuzzleAfterWinBtn" class="primary-btn" style="width:auto;">Create Another Puzzle</button>
+        <button type="button" id="admireBoardBtn" class="secondary-btn">Lihat Hasil Puzzle</button>
+        <button type="button" id="newPuzzleAfterWinBtn" class="primary-btn" style="width:auto;">Buat Puzzle Lain</button>
       </div>
     </div>
   </div>
@@ -1067,7 +1068,7 @@
       'use strict';
 
       /* =========================================================================
-       * CONFIGURATION & STORAGE
+       * KONFIGURASI & PENYIMPANAN
        * ========================================================================= */
       const CONFIG = {
         maxUploadBytes: 10 * 1024 * 1024, // 10 MB
@@ -1076,8 +1077,32 @@
         defaultMaxPlayers: 8,
         dragLockTimeoutMs: 10000,
         snapToleranceRatio: 0.28,
+        transferMaxDim: 1280,          // gambar dikecilkan agar cepat dikirim lewat P2P
+        transferQuality: 0.82,
+        resumeMaxAgeMs: 24 * 60 * 60 * 1000,
+        joinMaxAttempts: 6,
+        joinAttemptGapMs: 9000,
         playerColors: ['#D96B4F', '#5B8E7D', '#4A7C9B', '#9B6B9E', '#C98A3E', '#4F9E8F', '#B85D6F', '#6B7FD7']
       };
+
+      /* PERBAIKAN: Tanpa server TURN, koneksi WebRTC antar jaringan seluler (CGNAT)
+       * sering gagal -> "Ruangan tidak ditemukan". Server TURN publik di bawah ini
+       * dipakai sebagai jalur cadangan. Untuk produksi, ganti dengan TURN milikmu
+       * sendiri (mis. Cloudflare Calls TURN / Metered / coturn). */
+      const ICE_SERVERS = [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:global.stun.twilio.com:3478' },
+        { urls: 'stun:openrelay.metered.ca:80' },
+        { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+        { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+        { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
+        { urls: 'turns:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+      ];
+
+      function peerOptions() {
+        return { debug: 0, config: { iceServers: ICE_SERVERS, iceCandidatePoolSize: 2 } };
+      }
 
       const Storage = {
         get(key, fallback) {
@@ -1096,11 +1121,44 @@
       };
 
       /* =========================================================================
-       * COZY PROCEDURAL INSTRUMENTAL AUDIO ENGINE (Web Audio API)
+       * PEMUAT PEERJS DENGAN CDN CADANGAN
+       * PERBAIKAN: sebelumnya hanya unpkg. Jika diblokir/lambat, ruangan diam-diam
+       * hanya jalan lokal (satu browser) sehingga tamu tidak pernah bisa masuk.
+       * ========================================================================= */
+      let peerLoadPromise = null;
+      function loadPeerJS() {
+        if (typeof Peer !== 'undefined') return Promise.resolve(true);
+        if (peerLoadPromise) return peerLoadPromise;
+        const urls = [
+          'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+          'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+          'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'
+        ];
+        peerLoadPromise = (async () => {
+          for (const url of urls) {
+            const ok = await new Promise((resolve) => {
+              const s = document.createElement('script');
+              s.src = url;
+              s.async = true;
+              const timer = setTimeout(() => { s.remove(); resolve(false); }, 9000);
+              s.onload = () => { clearTimeout(timer); resolve(typeof Peer !== 'undefined'); };
+              s.onerror = () => { clearTimeout(timer); s.remove(); resolve(false); };
+              document.head.appendChild(s);
+            });
+            if (ok) return true;
+          }
+          peerLoadPromise = null; // izinkan percobaan ulang nanti
+          return false;
+        })();
+        return peerLoadPromise;
+      }
+
+      /* =========================================================================
+       * MESIN MUSIK INSTRUMENTAL SANTAI (Web Audio API)
        * ========================================================================= */
       class CozyMusicEngine {
         constructor() {
-          this.enabled = true; // ON by default per PRD
+          this.enabled = true;
           this.volume = Storage.get('volume', 0.45);
           this.ctx = null;
           this.masterGain = null;
@@ -1108,12 +1166,11 @@
           this.blockedByAutoplay = false;
           this.stepTimer = null;
           this.stepIndex = 0;
-          // Warm pentatonic / maj9 cozy chord voicings (Hz)
           this.chords = [
-            [261.63, 329.63, 392.00, 493.88, 587.33], // Cmaj9
-            [220.00, 261.63, 329.63, 392.00, 493.88], // Am9
-            [174.61, 220.00, 261.63, 329.63, 392.00], // Fmaj9
-            [196.00, 246.94, 293.66, 349.23, 440.00]  // G13sus
+            [261.63, 329.63, 392.00, 493.88, 587.33],
+            [220.00, 261.63, 329.63, 392.00, 493.88],
+            [174.61, 220.00, 261.63, 329.63, 392.00],
+            [196.00, 246.94, 293.66, 349.23, 440.00]
           ];
         }
 
@@ -1133,9 +1190,7 @@
           if (!this.ctx) return;
 
           if (this.ctx.state === 'suspended') {
-            try {
-              await this.ctx.resume();
-            } catch {}
+            try { await this.ctx.resume(); } catch {}
           }
 
           if (this.ctx.state !== 'running') {
@@ -1149,7 +1204,6 @@
             this.isPlaying = true;
             this.startLoop();
           }
-          // Smooth fade-in
           const now = this.ctx.currentTime;
           this.masterGain.gain.cancelScheduledValues(now);
           this.masterGain.gain.setTargetAtTime(this.volume * 0.25, now, 0.5);
@@ -1184,12 +1238,10 @@
             const chord = this.chords[chordIdx];
             const sub = this.stepIndex % 8;
 
-            // Gentle warm pad on beat 0
             if (sub === 0) {
               this.playTone(chord[0] * 0.5, 3.8, 0.14, 'sine');
               this.playTone(chord[1], 3.5, 0.08, 'triangle');
             }
-            // Cozy felt-piano / music-box pluck
             const pattern = [2, 4, 3, 1, 4, 2, 3, 0];
             const noteFreq = chord[pattern[sub] % chord.length];
             if (sub !== 7 || Math.random() > 0.35) {
@@ -1240,16 +1292,16 @@
 
           if (!this.enabled) {
             icon.textContent = '🔇';
-            label.textContent = 'Music: Off';
-            if (detail) detail.textContent = 'Background music is turned off';
+            label.textContent = 'Musik: Mati';
+            if (detail) detail.textContent = 'Musik latar dimatikan';
           } else if (this.blockedByAutoplay) {
             icon.textContent = '🎵';
-            label.textContent = 'Music: Click to Start';
-            if (detail) detail.textContent = 'Waiting for first interaction (browser autoplay policy)';
+            label.textContent = 'Musik: Ketuk untuk Mulai';
+            if (detail) detail.textContent = 'Menunggu interaksi pertama (kebijakan autoplay browser)';
           } else {
             icon.textContent = '🎶';
-            label.textContent = 'Music: On';
-            if (detail) detail.textContent = 'Playing cozy instrumental loop';
+            label.textContent = 'Musik: Hidup';
+            if (detail) detail.textContent = 'Memutar alunan instrumental santai';
           }
         }
       }
@@ -1257,15 +1309,15 @@
       const music = new CozyMusicEngine();
 
       /* =========================================================================
-       * UTILITY HELPERS
+       * FUNGSI BANTU
        * ========================================================================= */
-      const ADJECTIVES = ['Cozy', 'Sunny', 'Mellow', 'Gentle', 'Breezy', 'Warm', 'Starry', 'Snug'];
-      const ANIMALS = ['Fox', 'Panda', 'Otter', 'Koala', 'Bunny', 'Robin', 'Cat', 'Hedgehog'];
+      const ADJECTIVES = ['Ceria', 'Cerah', 'Santai', 'Lembut', 'Sejuk', 'Hangat', 'Berbintang', 'Nyaman'];
+      const ANIMALS = ['Rubah', 'Panda', 'Berang-berang', 'Koala', 'Kelinci', 'Murai', 'Kucing', 'Landak'];
 
       function generateGuestName() {
         const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
         const ani = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
-        return `${adj} ${ani}`;
+        return `${ani} ${adj}`;
       }
 
       function generateId(len = 10) {
@@ -1281,22 +1333,19 @@
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
       }
 
       function computeExactGrid(pieceCount, imgWidth, imgHeight) {
         const ratio = imgWidth / imgHeight;
-        // Exact factor pairs for 50, 100, 150, 200, 250
         const factorPairs = {
           50: [[10, 5], [5, 10]],
           100: [[10, 10], [20, 5], [5, 20]],
           150: [[15, 10], [10, 15]],
-          200: [[20, 10], [10, 20], [16, 12.5]], // keep integer pairs only!
+          200: [[20, 10], [10, 20]],
           250: [[25, 10], [10, 25]]
         };
-        const validPairs = (factorPairs[pieceCount] || [[10, 5]]).filter(
-          ([c, r]) => Number.isInteger(c) && Number.isInteger(r) && c * r === pieceCount
-        );
+        const validPairs = factorPairs[pieceCount] || [[10, 5]];
         let best = validPairs[0];
         let bestDiff = Infinity;
         for (const [cols, rows] of validPairs) {
@@ -1311,7 +1360,7 @@
       }
 
       /* =========================================================================
-       * JIGSAW GENERATOR & OFF-SCREEN PIECE SPRITE CACHE
+       * GENERATOR JIGSAW & CACHE SPRITE KEPINGAN
        * ========================================================================= */
       class JigsawEngine {
         constructor() {
@@ -1324,7 +1373,7 @@
           this.pieceH = 112;
           this.tabSize = 18;
           this.pad = 24;
-          this.sprites = new Map(); // pieceId -> offscreen canvas
+          this.sprites = new Map();
         }
 
         buildFromImage(img, pieceCount, edgeMap = null) {
@@ -1333,7 +1382,6 @@
           this.cols = cols;
           this.rows = rows;
 
-          // Normalize logical board size while preserving exact image aspect ratio
           const maxDim = 820;
           const imgW = img.naturalWidth || img.width;
           const imgH = img.naturalHeight || img.height;
@@ -1350,7 +1398,6 @@
           this.tabSize = Math.min(this.pieceW, this.pieceH) * 0.22;
           this.pad = Math.ceil(this.tabSize * 1.45);
 
-          // Generate deterministic or supplied interlocking tabs (-1 inward, 0 flat, +1 outward)
           const edges = edgeMap || this.generateEdgeMap(rows, cols);
           const pieces = [];
           this.sprites.clear();
@@ -1403,41 +1450,37 @@
           ctx.beginPath();
           ctx.moveTo(ox, oy);
 
-          // Top edge (left -> right)
           if (edges.top === 0) {
             ctx.lineTo(ox + w, oy);
           } else {
-            const s = -edges.top; // outward is negative Y
+            const s = -edges.top;
             ctx.lineTo(ox + w * 0.36, oy);
             ctx.bezierCurveTo(ox + w * 0.32, oy + s * t * 0.95, ox + w * 0.68, oy + s * t * 0.95, ox + w * 0.64, oy);
             ctx.lineTo(ox + w, oy);
           }
 
-          // Right edge (top -> bottom)
           if (edges.right === 0) {
             ctx.lineTo(ox + w, oy + h);
           } else {
-            const s = edges.right; // outward is positive X
+            const s = edges.right;
             ctx.lineTo(ox + w, oy + h * 0.36);
             ctx.bezierCurveTo(ox + w + s * t * 0.95, oy + h * 0.32, ox + w + s * t * 0.95, oy + h * 0.68, ox + w, oy + h * 0.64);
             ctx.lineTo(ox + w, oy + h);
           }
 
-          // Bottom edge (right -> left)
           if (edges.bottom === 0) {
             ctx.lineTo(ox, oy + h);
           } else {
-            const s = edges.bottom; // outward is positive Y
+            const s = edges.bottom;
             ctx.lineTo(ox + w * 0.64, oy + h);
             ctx.bezierCurveTo(ox + w * 0.68, oy + h + s * t * 0.95, ox + w * 0.32, oy + h + s * t * 0.95, ox + w * 0.36, oy + h);
             ctx.lineTo(ox, oy + h);
           }
 
-          // Left edge (bottom -> top)
           if (edges.left === 0) {
             ctx.closePath();
           } else {
-            const s = -edges.left; // outward is negative X
+            const s = -edges.left;
             ctx.lineTo(ox, oy + h * 0.64);
             ctx.bezierCurveTo(ox + s * t * 0.95, oy + h * 0.68, ox + s * t * 0.95, oy + h * 0.32, ox, oy + h * 0.36);
             ctx.closePath();
@@ -1456,7 +1499,6 @@
           this.tracePiecePath(ctx, this.pad, this.pad, this.pieceW, this.pieceH, edges);
           ctx.clip();
 
-          // Map logical board coordinates back to source image coordinates
           const imgW = this.sourceImage.naturalWidth || this.sourceImage.width;
           const imgH = this.sourceImage.naturalHeight || this.sourceImage.height;
           const scaleX = imgW / this.boardWidth;
@@ -1470,7 +1512,6 @@
           ctx.drawImage(this.sourceImage, srcX, srcY, srcW, srcH, 0, 0, cw, ch);
           ctx.restore();
 
-          // Subtle bevel stroke so pieces are visually distinct from board background
           ctx.save();
           this.tracePiecePath(ctx, this.pad, this.pad, this.pieceW, this.pieceH, edges);
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
@@ -1487,19 +1528,32 @@
       }
 
       /* =========================================================================
-       * MULTIPLAYER NETWORKING (WebRTC PeerJS + Same-Browser BroadcastChannel)
+       * JARINGAN MULTIPLAYER (WebRTC PeerJS + BroadcastChannel satu browser)
        * ========================================================================= */
       class MultiplayerTransport {
         constructor(callbacks) {
           this.callbacks = callbacks;
           this.peer = null;
           this.bc = null;
-          this.connections = new Map(); // peerId -> DataConnection
+          this.connections = new Map();   // peerId -> DataConnection
+          this.peerPlayers = new Map();   // peerId -> playerId (khusus host)
           this.isHost = false;
           this.roomId = null;
           this.localPlayerId = 'player_' + generateId(8);
           this.seq = 0;
           this.seenEvents = new Set();
+
+          this.peerToken = 0;
+          this.hostStarting = false;
+          this.watchTimer = null;
+
+          this.joinTimer = null;
+          this.joinAttempt = 0;
+          this.joinDone = false;
+          this.joinName = '';
+          this.pendingConn = null;
+          this.lastPeerError = null;
+          this._onSnapshotReceived = null;
         }
 
         nextSeq() {
@@ -1508,104 +1562,224 @@
         }
 
         cleanup() {
+          this.peerToken++;
+          clearInterval(this.watchTimer);
+          this.watchTimer = null;
+          clearTimeout(this.joinTimer);
+          this.joinTimer = null;
+          this.hostStarting = false;
+          this.pendingConn = null;
+          this._onSnapshotReceived = null;
+
           if (this.bc) {
-            this.bc.close();
+            try { this.bc.close(); } catch {}
             this.bc = null;
           }
-          for (const conn of this.connections.values()) {
+          // Kosongkan map dulu agar handler 'close' mengabaikan penutupan yang disengaja
+          const conns = Array.from(this.connections.values());
+          this.connections.clear();
+          this.peerPlayers.clear();
+          for (const conn of conns) {
             try { conn.close(); } catch {}
           }
-          this.connections.clear();
           if (this.peer) {
             try { this.peer.destroy(); } catch {}
             this.peer = null;
           }
         }
 
+        /* ------------------------------ HOST ------------------------------ */
         initHost(roomId) {
           this.cleanup();
           this.isHost = true;
           this.roomId = roomId;
           this.setupBroadcastChannel(roomId);
+          this.startHostPeer();
 
-          if (typeof Peer === 'undefined') {
-            this.callbacks.onStatus('Local Tab Sync Ready', 'ok');
-            return;
-          }
+          // PERBAIKAN: "penjaga" yang menyambungkan ulang host ke server sinyal.
+          // Di HP, saat host berpindah ke WhatsApp untuk membagikan tautan, koneksi ke
+          // server sinyal bisa putus sehingga tamu baru tidak bisa menemukan ruangan.
+          this.watchTimer = setInterval(() => this.hostWatchdog(), 4000);
+        }
 
-          const hostPeerId = `pm-room-${roomId}`;
-          try {
-            this.peer = new Peer(hostPeerId, { debug: 0 });
-            this.peer.on('open', () => {
-              this.callbacks.onStatus('Online • Room Active', 'ok');
-            });
-            this.peer.on('connection', (conn) => {
-              this.bindPeerConnection(conn);
-            });
-            this.peer.on('disconnected', () => {
-              this.callbacks.onStatus('Reconnecting...', 'warn');
-              try { this.peer.reconnect(); } catch {}
-            });
-            this.peer.on('error', () => {
-              this.callbacks.onStatus('Local Tab Sync Ready', 'ok');
-            });
-          } catch {
-            this.callbacks.onStatus('Local Tab Sync Ready', 'ok');
+        hostWatchdog() {
+          if (!this.isHost) return;
+          const p = this.peer;
+          if (!p || p.destroyed) {
+            if (!this.hostStarting) this.startHostPeer();
+          } else if (p.disconnected) {
+            try { p.reconnect(); } catch {}
           }
         }
 
+        startHostPeer() {
+          const token = ++this.peerToken;
+          this.hostStarting = true;
+          this.callbacks.onStatus('Menghubungkan ke server...', 'warn');
+
+          loadPeerJS().then((ok) => {
+            if (token !== this.peerToken || !this.isHost) return;
+            if (!ok) {
+              this.hostStarting = false;
+              this.callbacks.onStatus('Hanya sinkron antar-tab (PeerJS gagal dimuat)', 'err');
+              return;
+            }
+            try {
+              const peer = new Peer(`pm-room-${this.roomId}`, peerOptions());
+              this.peer = peer;
+
+              peer.on('open', () => {
+                this.hostStarting = false;
+                this.callbacks.onStatus('Online • Ruangan aktif', 'ok');
+              });
+              peer.on('connection', (conn) => this.bindPeerConnection(conn));
+              peer.on('disconnected', () => {
+                if (this.peer !== peer) return;
+                this.callbacks.onStatus('Menyambung ulang ke server...', 'warn');
+                setTimeout(() => {
+                  if (this.peer === peer && !peer.destroyed) {
+                    try { peer.reconnect(); } catch {}
+                  }
+                }, 1200);
+              });
+              peer.on('close', () => {
+                if (this.peer === peer) this.hostStarting = false;
+              });
+              peer.on('error', (err) => {
+                if (this.peer !== peer) return;
+                this.hostStarting = false;
+                const type = err && err.type;
+                if (type === 'unavailable-id') {
+                  // ID masih dipegang sesi lama; penjaga akan mencoba lagi
+                  this.callbacks.onStatus('Mengambil ulang ID ruangan...', 'warn');
+                  try { peer.destroy(); } catch {}
+                } else if (type === 'peer-unavailable') {
+                  // abaikan, itu galat milik koneksi keluar
+                } else {
+                  this.callbacks.onStatus('Koneksi server bermasalah, mencoba lagi...', 'warn');
+                }
+              });
+            } catch {
+              this.hostStarting = false;
+              this.callbacks.onStatus('Hanya sinkron antar-tab', 'err');
+            }
+          });
+        }
+
+        /* ------------------------------ TAMU ------------------------------ */
         joinRoom(roomId, playerName) {
           this.cleanup();
           this.isHost = false;
           this.roomId = roomId;
+          this.joinName = playerName;
+          this.joinAttempt = 0;
+          this.joinDone = false;
+          this.lastPeerError = null;
           this.setupBroadcastChannel(roomId);
 
-          let joined = false;
-          const finishJoin = (msg) => {
-            if (joined) return;
-            joined = true;
+          this._onSnapshotReceived = (msg) => {
+            if (this.joinDone) return;
+            this.joinDone = true;
+            clearTimeout(this.joinTimer);
+            this.joinTimer = null;
             this.callbacks.onJoinPayload(msg);
           };
 
-          // 1. Try same-browser BroadcastChannel discovery immediately
+          loadPeerJS(); // pemanasan
+          this.attemptJoin();
+        }
+
+        // PERBAIKAN: sebelumnya hanya 1 percobaan dengan batas waktu 6,5 detik.
+        // Sekarang beberapa percobaan agar WebRTC punya waktu cukup (terutama via TURN).
+        attemptJoin() {
+          if (this.joinDone || this.isHost) return;
+          this.joinAttempt++;
+          if (this.joinAttempt > CONFIG.joinMaxAttempts) {
+            const peerGone = this.lastPeerError === 'peer-unavailable';
+            this.callbacks.onJoinError(
+              peerGone
+                ? 'Ruangan tidak ditemukan. Pastikan pembuat ruangan masih membuka halaman puzzle (jangan ditutup), lalu coba lagi.'
+                : 'Tidak bisa terhubung ke pembuat ruangan. Periksa internet kamu atau minta host membuka ulang halaman, lalu coba lagi.'
+            );
+            return;
+          }
+
+          this.callbacks.onJoinProgress(`Menyambungkan ke ruangan... (percobaan ${this.joinAttempt}/${CONFIG.joinMaxAttempts})`);
+
+          // Jalur 1: sesama browser (tab lain)
           this.sendBC({
             type: 'JOIN_REQUEST',
             eventId: this.nextSeq(),
             playerId: this.localPlayerId,
-            name: playerName
+            name: this.joinName
           });
 
-          // 2. Also connect over WebRTC PeerJS to host peer ID
-          if (typeof Peer !== 'undefined') {
-            try {
-              this.peer = new Peer({ debug: 0 });
-              this.peer.on('open', () => {
-                const conn = this.peer.connect(`pm-room-${roomId}`, { reliable: true });
-                this.bindPeerConnection(conn, () => {
-                  conn.send({
-                    type: 'JOIN_REQUEST',
-                    eventId: this.nextSeq(),
-                    playerId: this.localPlayerId,
-                    name: playerName
-                  });
+          // Jalur 2: WebRTC
+          loadPeerJS().then((ok) => {
+            if (this.joinDone || this.isHost) return;
+            if (!ok) { this.lastPeerError = 'lib'; return; }
+            this.connectToHost();
+          });
+
+          this.joinTimer = setTimeout(() => this.attemptJoin(), CONFIG.joinAttemptGapMs);
+        }
+
+        connectToHost() {
+          if (this.joinDone || this.isHost) return;
+
+          // Jika sudah ada koneksi terbuka (snapshot besar sedang dikirim), tunggu saja
+          if (this.pendingConn && this.pendingConn.open) return;
+
+          const startConn = () => {
+            if (this.joinDone) return;
+            if (this.pendingConn) {
+              const old = this.pendingConn;
+              this.pendingConn = null;
+              try { old.close(); } catch {}
+            }
+            const conn = this.peer.connect(`pm-room-${this.roomId}`, { reliable: true });
+            this.pendingConn = conn;
+            this.bindPeerConnection(conn, () => {
+              try {
+                conn.send({
+                  type: 'JOIN_REQUEST',
+                  eventId: this.nextSeq(),
+                  playerId: this.localPlayerId,
+                  name: this.joinName,
+                  senderId: this.localPlayerId
                 });
-              });
-              this.peer.on('error', (err) => {
-                if (!joined && err && err.type === 'peer-unavailable') {
-                  this.callbacks.onJoinError('Room not found, already closed, or host is offline.');
-                }
-              });
-            } catch {}
+              } catch {}
+            });
+          };
+
+          if (this.peer && !this.peer.destroyed) {
+            if (this.peer.disconnected) {
+              try { this.peer.reconnect(); } catch {}
+            }
+            if (this.peer.open) startConn();
+            return;
           }
 
-          this._onSnapshotReceived = finishJoin;
-
-          // Timeout check if neither local tab nor WebRTC host responds
-          setTimeout(() => {
-            if (!joined) {
-              this.callbacks.onJoinError('Room not found or expired. Check your invitation link and try again.');
-            }
-          }, 6500);
+          try {
+            const peer = new Peer(peerOptions());
+            this.peer = peer;
+            peer.on('open', () => startConn());
+            peer.on('error', (err) => {
+              const type = err && err.type;
+              if (type === 'peer-unavailable') {
+                this.lastPeerError = 'peer-unavailable';
+              } else {
+                this.lastPeerError = type || 'unknown';
+              }
+            });
+            peer.on('disconnected', () => {
+              if (this.peer === peer && !peer.destroyed && !this.joinDone) {
+                try { peer.reconnect(); } catch {}
+              }
+            });
+          } catch {
+            this.lastPeerError = 'unknown';
+          }
         }
 
         setupBroadcastChannel(roomId) {
@@ -1619,18 +1793,26 @@
         bindPeerConnection(conn, onOpenCb = null) {
           conn.on('open', () => {
             this.connections.set(conn.peer, conn);
-            this.callbacks.onStatus('Online • Connected', 'ok');
+            this.callbacks.onStatus('Online • Terhubung', 'ok');
             if (onOpenCb) onOpenCb();
           });
           conn.on('data', (data) => {
             this.handleIncoming(data, conn);
           });
           conn.on('close', () => {
+            const known = this.connections.get(conn.peer) === conn;
+            if (!known) return; // ditutup sengaja / sudah digantikan koneksi baru
             this.connections.delete(conn.peer);
-            this.callbacks.onPeerDisconnected(conn.peer);
+            const playerId = this.peerPlayers.get(conn.peer) || null;
+            this.peerPlayers.delete(conn.peer);
+            if (!this.isHost && this.joinDone) {
+              this.callbacks.onHostLost(conn.peer);
+            } else {
+              this.callbacks.onPeerDisconnected(conn.peer, playerId);
+            }
           });
           conn.on('error', () => {
-            this.connections.delete(conn.peer);
+            if (this.connections.get(conn.peer) === conn) this.connections.delete(conn.peer);
           });
         }
 
@@ -1653,10 +1835,13 @@
 
         sendDirect(conn, payload) {
           const msg = { ...payload, eventId: payload.eventId || this.nextSeq(), senderId: this.localPlayerId };
-          if (conn && conn.open) {
-            try { conn.send(msg); } catch {}
+          if (conn) {
+            if (conn.open) {
+              try { conn.send(msg); } catch {}
+            }
+          } else {
+            this.sendBC(msg);
           }
-          this.sendBC(msg);
         }
 
         handleIncoming(msg, sourceConn) {
@@ -1677,7 +1862,11 @@
             }
           }
 
-          // Host relays events to all other WebRTC peers so mesh stays synchronized
+          if (this.isHost && sourceConn && msg.type === 'JOIN_REQUEST' && msg.playerId) {
+            this.peerPlayers.set(sourceConn.peer, msg.playerId);
+          }
+
+          // Host meneruskan event ke peer WebRTC lain agar semua tetap sinkron
           if (this.isHost && sourceConn) {
             for (const [peerKey, conn] of this.connections.entries()) {
               if (peerKey !== sourceConn.peer && conn.open) {
@@ -1691,7 +1880,7 @@
       }
 
       /* =========================================================================
-       * MAIN GAME CONTROLLER
+       * KONTROLER GAME UTAMA
        * ========================================================================= */
       const jigsaw = new JigsawEngine();
       let roomState = null;
@@ -1699,14 +1888,18 @@
       let uploadedMeta = null;
       let selectedPieceCount = 50;
       let hintPool = [];
-      let activeHint = null; // { pieceId, startedAt, durationMs }
+      let activeHint = null;
       let confettiParticles = [];
+      let saveDirty = false;
 
-      // Viewport camera transform (pan & zoom)
+      // Status sambung-ulang tamu saat host sempat terputus
+      const rejoin = { active: false, roomId: null, name: '' };
+      let guestName = '';
+
       const camera = { x: 0, y: 0, scale: 1 };
       const pointer = {
         isDown: false,
-        mode: null, // 'piece' | 'pan'
+        mode: null,
         dragPieceId: null,
         grabOffsetX: 0,
         grabOffsetY: 0,
@@ -1726,9 +1919,17 @@
             dot.className = 'dot' + (level === 'warn' ? ' warn' : level === 'err' ? ' err' : '');
           }
         },
+        onJoinProgress(text) {
+          if (rejoin.active) {
+            transport.callbacks.onStatus('Menyambung ulang ke host...', 'warn');
+          } else {
+            document.getElementById('joinStatusMsg').textContent = text;
+          }
+        },
         onJoinPayload(msg) {
           if (msg.type === 'JOIN_REJECTED') {
-            showJoinError(msg.reason || 'Unable to join room.');
+            rejoin.active = false;
+            showJoinError(msg.reason || 'Tidak bisa bergabung ke ruangan.');
             return;
           }
           if (msg.type === 'ROOM_SNAPSHOT') {
@@ -1736,10 +1937,34 @@
           }
         },
         onJoinError(errMsg) {
+          if (rejoin.active && roomState) {
+            setTimeout(attemptRejoin, 3000);
+            return;
+          }
           showJoinError(errMsg);
         },
-        onPeerDisconnected() {
-          // Release any stale piece locks if needed
+        onHostLost() {
+          if (!roomState || transport.isHost) return;
+          rejoin.active = true;
+          rejoin.roomId = roomState.roomId;
+          rejoin.name = guestName || generateGuestName();
+          transport.callbacks.onStatus('Host terputus • Menyambung ulang...', 'warn');
+          showToast('Koneksi ke host terputus, mencoba menyambung ulang...');
+          setTimeout(attemptRejoin, 1500);
+        },
+        onPeerDisconnected(peerId, playerId) {
+          if (!roomState) return;
+          if (transport.isHost && playerId) {
+            roomState.players = roomState.players.filter(p => p.playerId !== playerId);
+            for (const p of roomState.puzzle.pieces) {
+              if (p.lockedBy === playerId) {
+                p.lockedBy = null;
+                p.lockExpiresAt = 0;
+              }
+            }
+            transport.broadcast({ type: 'PLAYERS_UPDATED', players: roomState.players });
+            updateRoomHUD();
+          }
           releaseExpiredLocks();
         },
         onMessage(msg, sourceConn) {
@@ -1747,8 +1972,13 @@
         }
       });
 
+      function attemptRejoin() {
+        if (!rejoin.active || !roomState || transport.isHost) return;
+        transport.joinRoom(rejoin.roomId, rejoin.name);
+      }
+
       /* =========================================================================
-       * PRESET COZY ARTWORKS (Canvas-generated dataURLs)
+       * GAMBAR BAWAAN
        * ========================================================================= */
       function createPresetArtwork(type) {
         const c = document.createElement('canvas');
@@ -1765,13 +1995,11 @@
           ctx.fillStyle = sky;
           ctx.fillRect(0, 0, 1200, 800);
 
-          // Sun
           ctx.fillStyle = '#FFF5D6';
           ctx.beginPath();
           ctx.arc(600, 420, 115, 0, Math.PI * 2);
           ctx.fill();
 
-          // Layered hills
           const hills = [
             { y: 490, amp: 55, freq: 0.004, color: '#8D5B6C' },
             { y: 560, amp: 45, freq: 0.0055, color: '#584B53' },
@@ -1796,7 +2024,6 @@
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, 1200, 800);
 
-          // Cozy botanical circles & blossoms
           const palette = ['#E07A5F', '#F2CC8F', '#81B29A', '#F4F1DE', '#E5989B'];
           for (let i = 0; i < 42; i++) {
             const x = ((i * 293) % 1100) + 50;
@@ -1812,7 +2039,6 @@
             ctx.fill();
           }
         } else {
-          // Starlight Bay
           const space = ctx.createLinearGradient(0, 0, 0, 800);
           space.addColorStop(0, '#1B263B');
           space.addColorStop(0.55, '#415A77');
@@ -1820,7 +2046,6 @@
           ctx.fillStyle = space;
           ctx.fillRect(0, 0, 1200, 800);
 
-          // Crescent moon
           ctx.fillStyle = '#F9E79F';
           ctx.beginPath();
           ctx.arc(880, 190, 75, 0, Math.PI * 2);
@@ -1830,7 +2055,6 @@
           ctx.arc(910, 175, 65, 0, Math.PI * 2);
           ctx.fill();
 
-          // Stars
           ctx.fillStyle = '#FFFFFF';
           for (let i = 0; i < 90; i++) {
             const x = (i * 173) % 1200;
@@ -1840,7 +2064,6 @@
             ctx.fill();
           }
 
-          // Calm water reflection
           ctx.fillStyle = '#0D1B2A';
           ctx.fillRect(0, 560, 1200, 240);
           ctx.fillStyle = 'rgba(249, 231, 159, 0.35)';
@@ -1853,7 +2076,7 @@
       }
 
       /* =========================================================================
-       * IMAGE UPLOAD & VALIDATION
+       * UNGGAH & VALIDASI GAMBAR
        * ========================================================================= */
       function processImageFile(file) {
         const errEl = document.getElementById('uploadError');
@@ -1861,13 +2084,13 @@
 
         if (!file) return;
         if (!CONFIG.allowedMimeTypes.includes(file.type)) {
-          errEl.textContent = 'Unsupported file format. Please upload a JPG, JPEG, PNG, or WebP image.';
+          errEl.textContent = 'Format file tidak didukung. Unggah gambar JPG, JPEG, PNG, atau WebP.';
           errEl.classList.add('visible');
           return;
         }
         if (file.size > CONFIG.maxUploadBytes) {
           const mb = (CONFIG.maxUploadBytes / (1024 * 1024)).toFixed(0);
-          errEl.textContent = `Image is too large (${(file.size / 1048576).toFixed(1)} MB). Maximum allowed size is ${mb} MB.`;
+          errEl.textContent = `Gambar terlalu besar (${(file.size / 1048576).toFixed(1)} MB). Ukuran maksimum ${mb} MB.`;
           errEl.classList.add('visible');
           return;
         }
@@ -1877,7 +2100,7 @@
           setUploadedImage(reader.result, file.name, file.type);
         };
         reader.onerror = () => {
-          errEl.textContent = 'Could not read the selected image file. Please try another file.';
+          errEl.textContent = 'File gambar tidak bisa dibaca. Coba file lain.';
           errEl.classList.add('visible');
         };
         reader.readAsDataURL(file);
@@ -1886,16 +2109,22 @@
       function setUploadedImage(dataUrl, name, type) {
         const img = new Image();
         img.onload = () => {
-          // Optimize oversized dimensions slightly for fast P2P transfer while preserving aspect ratio
+          // PERBAIKAN: selalu kompres ke JPEG berukuran moderat supaya snapshot ruangan
+          // kecil dan cepat terkirim lewat P2P (sebelumnya bisa berukuran besar).
           let finalDataUrl = dataUrl;
-          const maxTransferDim = 1600;
-          if (img.naturalWidth > maxTransferDim || img.naturalHeight > maxTransferDim) {
-            const scale = maxTransferDim / Math.max(img.naturalWidth, img.naturalHeight);
+          const maxDim = CONFIG.transferMaxDim;
+          const needsResize = img.naturalWidth > maxDim || img.naturalHeight > maxDim;
+          const isHeavy = dataUrl.length > 900 * 1024;
+          if (needsResize || isHeavy) {
+            const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
             const canvas = document.createElement('canvas');
             canvas.width = Math.round(img.naturalWidth * scale);
             canvas.height = Math.round(img.naturalHeight * scale);
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            finalDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            const cctx = canvas.getContext('2d');
+            cctx.fillStyle = '#FFFFFF';
+            cctx.fillRect(0, 0, canvas.width, canvas.height);
+            cctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            finalDataUrl = canvas.toDataURL('image/jpeg', CONFIG.transferQuality);
           }
 
           uploadedDataUrl = finalDataUrl;
@@ -1916,14 +2145,14 @@
         };
         img.onerror = () => {
           const errEl = document.getElementById('uploadError');
-          errEl.textContent = 'Invalid or corrupted image file.';
+          errEl.textContent = 'File gambar tidak valid atau rusak.';
           errEl.classList.add('visible');
         };
         img.src = dataUrl;
       }
 
       /* =========================================================================
-       * ROOM CREATION & JOINING
+       * MEMBUAT & BERGABUNG KE RUANGAN
        * ========================================================================= */
       function getMaxPlayers() {
         const val = parseInt(document.getElementById('maxPlayersInput').value, 10);
@@ -1970,25 +2199,82 @@
             updatedAt: Date.now()
           };
 
-          // Arrange unplaced pieces neatly around the board initially
           arrangeUnplacedPieces(roomState.puzzle.pieces, false);
           resetHintPool();
 
-          // Update URL cleanly with ?room={roomId}
           const shareUrl = `${window.location.origin}${window.location.pathname}?room=${roomId}`;
           try {
             window.history.replaceState({ roomId }, '', `?room=${roomId}`);
           } catch {}
 
           transport.initHost(roomId);
+          saveDirty = true;
+          persistHostRoom(true);
           enterRoomView(shareUrl);
         };
         img.src = uploadedDataUrl;
       }
 
+      /* PERBAIKAN: Pemulihan ruangan host. Di HP, halaman bisa dimuat ulang saat
+       * host berpindah aplikasi. Karena URL berisi ?room=..., host dulu malah masuk
+       * ke layar "Gabung" untuk ruangannya sendiri -> "Ruangan tidak ditemukan".
+       * Sekarang state ruangan disimpan lokal dan dipulihkan otomatis. */
+      function persistHostRoom(force = false) {
+        if (!roomState || !transport.isHost) return;
+        if (!saveDirty && !force) return;
+        saveDirty = false;
+        const copy = { ...roomState };
+        delete copy._shareUrl;
+        Storage.set('hostRoom', {
+          savedAt: Date.now(),
+          localPlayerId: transport.localPlayerId,
+          state: copy
+        });
+      }
+
+      function tryResumeHostRoom(roomId) {
+        const saved = Storage.get('hostRoom', null);
+        if (!saved || !saved.state || saved.state.roomId !== roomId) return false;
+        if (Date.now() - (saved.savedAt || 0) > CONFIG.resumeMaxAgeMs) return false;
+        if (!saved.state.puzzle || !saved.state.puzzle.imageDataUrl) return false;
+
+        const img = new Image();
+        img.onload = () => {
+          transport.localPlayerId = saved.localPlayerId;
+          const st = saved.state;
+          jigsaw.buildFromImage(img, st.puzzle.pieceCount, st.puzzle.edges);
+          for (const p of st.puzzle.pieces) {
+            p.lockedBy = null;
+            p.lockExpiresAt = 0;
+          }
+          // Tamu lama akan menyambung ulang sendiri dan terdaftar lagi
+          st.players = st.players.filter(p => p.playerId === st.hostId);
+          roomState = st;
+          resetHintPool();
+          transport.initHost(st.roomId);
+          const shareUrl = `${window.location.origin}${window.location.pathname}?room=${st.roomId}`;
+          enterRoomView(shareUrl);
+          showToast('Ruangan dipulihkan. Temanmu bisa menyambung ulang.');
+          if (st.status === 'completed') checkPuzzleCompletion(true);
+        };
+        img.onerror = () => {
+          Storage.set('hostRoom', null);
+          showJoinFallbackAfterFailedResume(roomId);
+        };
+        img.src = saved.state.puzzle.imageDataUrl;
+        return true;
+      }
+
+      function showJoinFallbackAfterFailedResume(roomId) {
+        document.getElementById('homeView').classList.remove('active');
+        document.getElementById('joinView').classList.add('active');
+        document.getElementById('joinRoomCodeBadge').textContent = `Ruangan #${roomId}`;
+        bindJoinButton(roomId);
+      }
+
       function loadSnapshotAsGuest(snapshot) {
         if (!snapshot || !snapshot.puzzle || !snapshot.puzzle.imageDataUrl) {
-          showJoinError('Puzzle data could not be loaded from the room.');
+          showJoinError('Data puzzle tidak bisa dimuat dari ruangan.');
           return;
         }
 
@@ -1996,12 +2282,15 @@
         img.onload = () => {
           jigsaw.buildFromImage(img, snapshot.puzzle.pieceCount, snapshot.puzzle.edges);
           roomState = snapshot;
+          rejoin.active = false;
+          rejoin.roomId = snapshot.roomId;
+          rejoin.name = guestName || rejoin.name;
           resetHintPool();
-          transport.callbacks.onStatus('Connected to Room', 'ok');
+          transport.callbacks.onStatus('Terhubung ke ruangan', 'ok');
           enterRoomView(window.location.href);
         };
         img.onerror = () => {
-          showJoinError('Failed to decode the room puzzle image.');
+          showJoinError('Gagal memuat gambar puzzle dari ruangan.');
         };
         img.src = snapshot.puzzle.imageDataUrl;
       }
@@ -2011,9 +2300,15 @@
         banner.textContent = msg;
         banner.classList.add('visible');
         document.getElementById('joinStatusMsg').textContent = '';
+        const btn = document.getElementById('confirmJoinBtn');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Coba Gabung Lagi';
+        }
       }
 
       function enterRoomView(shareUrl) {
+        const alreadyInRoom = document.getElementById('roomView').classList.contains('active');
         document.getElementById('homeView').classList.remove('active');
         document.getElementById('joinView').classList.remove('active');
         document.getElementById('roomView').classList.add('active');
@@ -2022,35 +2317,38 @@
         roomState._shareUrl = shareUrl;
 
         resizeCanvas();
-        fitBoardToView();
+        if (!alreadyInRoom) fitBoardToView();
         updateRoomHUD();
         startRenderLoop();
       }
 
       /* =========================================================================
-       * MULTIPLAYER SYNCHRONIZATION & CONFLICT RESOLUTION
+       * SINKRONISASI MULTIPLAYER & PENYELESAIAN KONFLIK
        * ========================================================================= */
       function handleRoomMessage(msg, sourceConn) {
         if (!roomState && msg.type !== 'JOIN_REQUEST') return;
+        saveDirty = true;
 
         switch (msg.type) {
           case 'JOIN_REQUEST': {
             if (!transport.isHost || !roomState) return;
             if (roomState.status === 'closed') {
-              transport.sendDirect(sourceConn, { type: 'JOIN_REJECTED', reason: 'This room has already closed.' });
+              transport.sendDirect(sourceConn, { type: 'JOIN_REJECTED', reason: 'Ruangan ini sudah ditutup.' });
               return;
             }
             const existing = roomState.players.find(p => p.playerId === msg.playerId);
             if (!existing && roomState.players.length >= roomState.maxPlayers) {
               transport.sendDirect(sourceConn, {
                 type: 'JOIN_REJECTED',
-                reason: `Room is full (maximum ${roomState.maxPlayers} players).`
+                reason: `Ruangan penuh (maksimum ${roomState.maxPlayers} pemain).`
               });
               return;
             }
 
             if (!existing) {
-              const color = CONFIG.playerColors[roomState.players.length % CONFIG.playerColors.length];
+              const used = new Set(roomState.players.map(p => p.color));
+              const color = CONFIG.playerColors.find(c => !used.has(c))
+                || CONFIG.playerColors[roomState.players.length % CONFIG.playerColors.length];
               roomState.players.push({
                 playerId: msg.playerId,
                 name: (msg.name || generateGuestName()).slice(0, 24),
@@ -2062,7 +2360,7 @@
             transport.sendDirect(sourceConn, { type: 'ROOM_SNAPSHOT', snapshot: roomState });
             transport.broadcast({ type: 'PLAYERS_UPDATED', players: roomState.players });
             updateRoomHUD();
-            showToast(`${msg.name || 'A player'} joined the puzzle!`);
+            if (!existing) showToast(`${msg.name || 'Seorang pemain'} bergabung ke puzzle!`);
             break;
           }
 
@@ -2076,23 +2374,20 @@
           case 'PLAYER_LEFT': {
             if (!roomState) return;
             roomState.players = roomState.players.filter(p => p.playerId !== msg.playerId);
-            // Release any piece locks held by the departed player
             for (const p of roomState.puzzle.pieces) {
               if (p.lockedBy === msg.playerId) {
                 p.lockedBy = null;
                 p.lockExpiresAt = 0;
               }
             }
-            // Optional host transfer if host disconnected
-            if (msg.playerId === roomState.hostId && roomState.players.length > 0) {
-              roomState.hostId = roomState.players[0].playerId;
-              roomState.players[0].isHost = true;
-              if (roomState.hostId === transport.localPlayerId) {
-                transport.isHost = true;
-                showToast('You are now the room host.');
-              }
-            }
             updateRoomHUD();
+            break;
+          }
+
+          case 'ROOM_CLOSED': {
+            if (transport.isHost) return;
+            showToast('Host menutup ruangan.');
+            leaveCurrentRoom(false);
             break;
           }
 
@@ -2148,7 +2443,7 @@
                 piece.lockExpiresAt = 0;
               }
             }
-            showToast('Unplaced pieces organized!');
+            showToast('Kepingan yang belum terpasang sudah dirapikan!');
             break;
           }
 
@@ -2196,19 +2491,18 @@
       }
 
       /* =========================================================================
-       * TOOLS: ORGANIZE & HINT
+       * ALAT: RAPIKAN & PETUNJUK
        * ========================================================================= */
       let lastOrganizeTimestamp = 0;
 
       function arrangeUnplacedPieces(pieces, broadcast = true) {
         const now = Date.now();
-        if (broadcast && now - lastOrganizeTimestamp < 600) return; // Prevent simultaneous duplicate triggers
+        if (broadcast && now - lastOrganizeTimestamp < 600) return;
         lastOrganizeTimestamp = now;
 
         const unplaced = pieces.filter(p => !p.isPlaced);
         if (unplaced.length === 0) return;
 
-        // Shuffle gently on initial deal, preserve clean reading order when Organize is clicked
         if (!broadcast) {
           for (let i = unplaced.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -2223,7 +2517,6 @@
         const stepX = jigsaw.pieceW + jigsaw.tabSize * 1.15 + 10;
         const stepY = jigsaw.pieceH + jigsaw.tabSize * 1.15 + 10;
 
-        // Place unplaced pieces in neat non-overlapping side columns (left & right of the target board)
         const rowsPerCol = Math.max(4, Math.ceil((bh + stepY * 2) / stepY));
         const half = Math.ceil(unplaced.length / 2);
 
@@ -2247,12 +2540,13 @@
           syncedPositions.push({ pieceId: piece.pieceId, x: piece.x, y: piece.y });
         });
 
+        saveDirty = true;
         if (broadcast) {
           transport.broadcast({
             type: 'ORGANIZE_SYNC',
             positions: syncedPositions
           });
-          showToast('Pieces neatly arranged!');
+          showToast('Kepingan sudah dirapikan!');
         }
       }
 
@@ -2270,7 +2564,7 @@
       function requestHint() {
         if (!roomState) return;
         if (roomState.hints.used >= roomState.hints.max) {
-          showToast('No hints remaining in this room.');
+          showToast('Petunjuk di ruangan ini sudah habis.');
           return;
         }
         const unplaced = roomState.puzzle.pieces.filter(p => !p.isPlaced);
@@ -2290,7 +2584,6 @@
         const unplacedSet = new Set(roomState.puzzle.pieces.filter(p => !p.isPlaced).map(p => p.pieceId));
         if (unplacedSet.size === 0) return;
 
-        // Filter pool to still-unplaced pieces; reshuffle if exhausted
         hintPool = hintPool.filter(id => unplacedSet.has(id));
         if (hintPool.length === 0) {
           resetHintPool();
@@ -2302,6 +2595,7 @@
 
         roomState.hints.used += 1;
         roomState.hints.history.push(chosenPieceId);
+        saveDirty = true;
 
         triggerHintVisual(chosenPieceId);
         updateRoomHUD();
@@ -2319,15 +2613,14 @@
           startedAt: performance.now(),
           durationMs: 4800
         };
-        // Smoothly pan view if target piece is outside visible viewport
         const piece = findPiece(pieceId);
         if (piece) {
-          showToast('Hint active! Look for the glowing piece and its matching spot.');
+          showToast('Petunjuk aktif! Cari kepingan yang menyala dan posisinya di papan.');
         }
       }
 
       /* =========================================================================
-       * HUD & COMPLETION
+       * HUD & PENYELESAIAN
        * ========================================================================= */
       function updateRoomHUD() {
         if (!roomState) return;
@@ -2336,30 +2629,28 @@
         const pct = Math.round((placed / total) * 100);
         document.getElementById('progressPill').textContent = `${placed} / ${total} (${pct}%)`;
 
-        // Hint button state
         const remainingHints = Math.max(0, roomState.hints.max - roomState.hints.used);
         const hintBtn = document.getElementById('hintToolBtn');
         const hintText = document.getElementById('hintBtnText');
         if (placed === total) {
           hintBtn.disabled = true;
-          hintText.textContent = 'Puzzle Solved';
+          hintText.textContent = 'Puzzle Selesai';
         } else if (remainingHints === 0) {
           hintBtn.disabled = true;
-          hintText.textContent = 'No Hints Left (5/5 used)';
+          hintText.textContent = `Petunjuk Habis (${roomState.hints.max}/${roomState.hints.max})`;
         } else {
           hintBtn.disabled = false;
-          hintText.textContent = `Hint (${remainingHints}/${roomState.hints.max} left)`;
+          hintText.textContent = `Petunjuk (${remainingHints}/${roomState.hints.max} tersisa)`;
         }
 
-        // Players bar
         const playersBar = document.getElementById('playersBar');
-        playersBar.innerHTML = `<span style="font-weight:700;color:var(--text-muted);margin-right:2px;">Players (${roomState.players.length}/${roomState.maxPlayers}):</span>`;
+        playersBar.innerHTML = `<span style="font-weight:700;color:var(--text-muted);margin-right:2px;">Pemain (${roomState.players.length}/${roomState.maxPlayers}):</span>`;
         for (const p of roomState.players) {
           const chip = document.createElement('span');
           chip.className = 'player-chip';
-          const youTag = p.playerId === transport.localPlayerId ? ' (You)' : '';
+          const youTag = p.playerId === transport.localPlayerId ? ' (Kamu)' : '';
           const hostTag = p.isHost ? ' ★' : '';
-          chip.innerHTML = `<span class="player-swatch" style="background:${p.color};"></span>${escapeHtml(p.name)}${hostTag}${youTag}`;
+          chip.innerHTML = `<span class="player-swatch" style="background:${escapeHtml(p.color)};"></span>${escapeHtml(p.name)}${hostTag}${youTag}`;
           playersBar.appendChild(chip);
         }
       }
@@ -2370,14 +2661,16 @@
         }[s]));
       }
 
-      function checkPuzzleCompletion() {
-        if (!roomState || roomState.status === 'completed') return;
+      function checkPuzzleCompletion(silentRestore = false) {
+        if (!roomState) return;
+        if (roomState.status === 'completed' && !silentRestore) return;
         const allPlaced = roomState.puzzle.pieces.every(p => p.isPlaced);
         if (!allPlaced) return;
 
         roomState.status = 'completed';
         activeHint = null;
         updateRoomHUD();
+        if (silentRestore) return;
         spawnConfetti();
 
         const list = document.getElementById('completionPlayersList');
@@ -2385,7 +2678,7 @@
         for (const p of roomState.players) {
           const chip = document.createElement('span');
           chip.className = 'player-chip';
-          chip.innerHTML = `<span class="player-swatch" style="background:${p.color};"></span>${escapeHtml(p.name)}`;
+          chip.innerHTML = `<span class="player-swatch" style="background:${escapeHtml(p.color)};"></span>${escapeHtml(p.name)}`;
           list.appendChild(chip);
         }
 
@@ -2412,7 +2705,7 @@
       }
 
       /* =========================================================================
-       * CANVAS RENDERING & POINTER INTERACTION
+       * RENDER CANVAS & INTERAKSI POINTER
        * ========================================================================= */
       const canvas = document.getElementById('puzzleCanvas');
       const ctx = canvas.getContext('2d');
@@ -2430,7 +2723,6 @@
         const shell = document.getElementById('workspaceShell');
         const vw = shell.clientWidth;
         const vh = shell.clientHeight;
-        // Include surrounding workspace margin in fit calculation
         const totalWorldW = jigsaw.boardWidth * 2.15;
         const totalWorldH = jigsaw.boardHeight * 1.45;
         const scale = Math.min(vw / totalWorldW, vh / totalWorldH, 1.15);
@@ -2501,7 +2793,7 @@
 
         if (hit && roomState.status === 'playing') {
           if (hit.lockedBy && hit.lockedBy !== transport.localPlayerId && hit.lockExpiresAt > Date.now()) {
-            showToast('Another player is currently moving this piece.');
+            showToast('Pemain lain sedang memindahkan kepingan ini.');
             return;
           }
           pointer.isDown = true;
@@ -2522,7 +2814,6 @@
             playerId: transport.localPlayerId
           });
         } else {
-          // Pan workspace
           pointer.isDown = true;
           pointer.mode = 'pan';
           pointer.panStartX = sx;
@@ -2601,6 +2892,7 @@
                 unlock: true
               });
             }
+            saveDirty = true;
           }
         }
 
@@ -2644,17 +2936,20 @@
         ctx.translate(camera.x, camera.y);
         ctx.scale(camera.scale, camera.scale);
 
-        // 1. Draw target board frame & subtle grid guide
+        // 1. Bingkai papan target & garis bantu
         ctx.save();
         ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.72)';
         ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(47, 50, 71, 0.22)';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.roundRect(-4, -4, jigsaw.boardWidth + 8, jigsaw.boardHeight + 8, 10);
+        if (ctx.roundRect) {
+          ctx.roundRect(-4, -4, jigsaw.boardWidth + 8, jigsaw.boardHeight + 8, 10);
+        } else {
+          ctx.rect(-4, -4, jigsaw.boardWidth + 8, jigsaw.boardHeight + 8);
+        }
         ctx.fill();
         ctx.stroke();
 
-        // Faint slot grid lines inside board
         ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.045)' : 'rgba(47, 50, 71, 0.06)';
         ctx.lineWidth = 1;
         for (let c = 1; c < jigsaw.cols; c++) {
@@ -2673,7 +2968,7 @@
         }
         ctx.restore();
 
-        // 2. Draw correctly placed (locked) pieces flat on board
+        // 2. Kepingan yang sudah terpasang
         const pieces = roomState.puzzle.pieces;
         for (const p of pieces) {
           if (!p.isPlaced) continue;
@@ -2683,7 +2978,7 @@
           }
         }
 
-        // 3. Draw unplaced pieces sorted by zIndex
+        // 3. Kepingan belum terpasang, urut zIndex
         const unplaced = pieces
           .filter(p => !p.isPlaced)
           .sort((a, b) => a.zIndex - b.zIndex);
@@ -2705,7 +3000,6 @@
           }
           ctx.drawImage(sprite, p.x - jigsaw.pad, p.y - jigsaw.pad);
 
-          // Highlight border if locked by another player
           if (p.lockedBy && p.lockedBy !== transport.localPlayerId && p.lockExpiresAt > Date.now()) {
             const owner = roomState.players.find(pl => pl.playerId === p.lockedBy);
             ctx.strokeStyle = owner ? owner.color : '#E9B85B';
@@ -2715,7 +3009,7 @@
           ctx.restore();
         }
 
-        // 4. Draw Active Hint Shining / Glowing Effect
+        // 4. Efek sorot petunjuk
         if (activeHint) {
           const elapsed = now - activeHint.startedAt;
           if (elapsed >= activeHint.durationMs) {
@@ -2734,15 +3028,15 @@
               ctx.shadowBlur = 22 * pulse;
               ctx.lineWidth = 4;
 
-              // Glow on the unplaced piece
               ctx.beginPath();
-              ctx.roundRect(targetPiece.x - 4, targetPiece.y - 4, jigsaw.pieceW + 8, jigsaw.pieceH + 8, 8);
+              if (ctx.roundRect) ctx.roundRect(targetPiece.x - 4, targetPiece.y - 4, jigsaw.pieceW + 8, jigsaw.pieceH + 8, 8);
+              else ctx.rect(targetPiece.x - 4, targetPiece.y - 4, jigsaw.pieceW + 8, jigsaw.pieceH + 8);
               ctx.fill();
               ctx.stroke();
 
-              // Glow on its exact target slot on the board
               ctx.beginPath();
-              ctx.roundRect(targetPiece.correctX - 3, targetPiece.correctY - 3, jigsaw.pieceW + 6, jigsaw.pieceH + 6, 8);
+              if (ctx.roundRect) ctx.roundRect(targetPiece.correctX - 3, targetPiece.correctY - 3, jigsaw.pieceW + 6, jigsaw.pieceH + 6, 8);
+              else ctx.rect(targetPiece.correctX - 3, targetPiece.correctY - 3, jigsaw.pieceW + 6, jigsaw.pieceH + 6);
               ctx.fill();
               ctx.stroke();
               ctx.restore();
@@ -2752,7 +3046,7 @@
           }
         }
 
-        // 5. Confetti particles upon completion
+        // 5. Konfeti saat selesai
         if (confettiParticles.length > 0) {
           for (const cp of confettiParticles) {
             cp.x += cp.vx;
@@ -2775,7 +3069,7 @@
       }
 
       /* =========================================================================
-       * UI EVENT BINDINGS & INITIALIZATION
+       * EVENT UI & INISIALISASI
        * ========================================================================= */
       function initTheme() {
         const savedTheme = Storage.get('theme', 'light');
@@ -2790,8 +3084,23 @@
         Storage.set('theme', mode);
       }
 
+      function bindJoinButton(invitedRoomId) {
+        const btn = document.getElementById('confirmJoinBtn');
+        btn.onclick = () => {
+          music.tryStart();
+          const playerName = (document.getElementById('guestNameInput').value || '').trim() || generateGuestName();
+          Storage.set('displayName', playerName);
+          guestName = playerName;
+          rejoin.active = false;
+          document.getElementById('joinErrorBanner').classList.remove('visible');
+          document.getElementById('joinStatusMsg').textContent = 'Menyambungkan ke ruangan & memuat puzzle...';
+          btn.disabled = true;
+          btn.textContent = 'Menyambungkan...';
+          transport.joinRoom(invitedRoomId, playerName);
+        };
+      }
+
       function bindEvents() {
-        // First user interaction unlocks Web Audio if browser blocked autoplay
         const unlockAudioOnce = () => {
           if (music.enabled && music.blockedByAutoplay) {
             music.tryStart();
@@ -2800,12 +3109,10 @@
         window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
         window.addEventListener('keydown', unlockAudioOnce, { passive: true });
 
-        // Topbar quick music button
         document.getElementById('quickMusicBtn').addEventListener('click', () => {
           music.setEnabled(!music.enabled);
         });
 
-        // Settings Modal
         document.getElementById('openSettingsBtn').addEventListener('click', () => {
           document.getElementById('settingsModal').classList.add('open');
         });
@@ -2826,7 +3133,6 @@
           document.getElementById('maxPlayersInfo').textContent = getMaxPlayers();
         });
 
-        // Upload interactions
         const fileInput = document.getElementById('imageFileInput');
         const uploadZone = document.getElementById('uploadZone');
 
@@ -2862,7 +3168,6 @@
           }
         });
 
-        // Preset cozy images
         document.querySelectorAll('.sample-chip').forEach(btn => {
           btn.addEventListener('click', () => {
             const preset = btn.getAttribute('data-preset');
@@ -2871,7 +3176,6 @@
           });
         });
 
-        // Piece count selector
         document.querySelectorAll('.piece-opt').forEach(btn => {
           btn.addEventListener('click', () => {
             document.querySelectorAll('.piece-opt').forEach(b => {
@@ -2884,17 +3188,15 @@
           });
         });
 
-        // Create Room
         document.getElementById('createRoomBtn').addEventListener('click', createHostRoom);
 
-        // Room Toolbar Actions
         document.getElementById('copyInviteBtn').addEventListener('click', async () => {
           const url = roomState?._shareUrl || window.location.href;
           try {
             await navigator.clipboard.writeText(url);
-            showToast('Invitation link copied to clipboard!');
+            showToast('Tautan undangan disalin!');
           } catch {
-            prompt('Copy this invitation link:', url);
+            prompt('Salin tautan undangan ini:', url);
           }
         });
 
@@ -2913,25 +3215,23 @@
         document.getElementById('hintToolBtn').addEventListener('click', requestHint);
 
         document.getElementById('leaveRoomBtn').addEventListener('click', () => {
-          leaveCurrentRoom();
+          leaveCurrentRoom(true);
         });
 
-        // Zoom controls
         document.getElementById('zoomInBtn').addEventListener('click', () => setZoom(camera.scale * 1.18));
         document.getElementById('zoomOutBtn').addEventListener('click', () => setZoom(camera.scale * 0.85));
         document.getElementById('resetViewBtn').addEventListener('click', fitBoardToView);
 
-        // Completion modal buttons
         document.getElementById('admireBoardBtn').addEventListener('click', () => {
           document.getElementById('completionModal').classList.remove('open');
         });
         document.getElementById('newPuzzleAfterWinBtn').addEventListener('click', () => {
           document.getElementById('completionModal').classList.remove('open');
-          leaveCurrentRoom();
+          leaveCurrentRoom(true);
         });
 
-        // Join View buttons
         document.getElementById('backToHomeFromJoinBtn').addEventListener('click', () => {
+          transport.cleanup();
           try { window.history.replaceState({}, '', window.location.pathname); } catch {}
           document.getElementById('joinView').classList.remove('active');
           document.getElementById('homeView').classList.add('active');
@@ -2941,23 +3241,62 @@
           if (roomState) resizeCanvas();
         });
 
+        // Simpan state host & sambungkan ulang saat halaman kembali aktif
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') {
+            persistHostRoom(true);
+          } else if (roomState) {
+            if (transport.isHost) transport.hostWatchdog();
+            music.tryStart();
+          }
+        });
+        window.addEventListener('pagehide', () => persistHostRoom(true));
+        window.addEventListener('online', () => {
+          if (roomState && transport.isHost) transport.hostWatchdog();
+        });
+        setInterval(() => persistHostRoom(false), 3000);
+
         window.addEventListener('beforeunload', () => {
-          if (roomState) {
+          // Host tidak mengirim PLAYER_LEFT agar ruangan bisa dipulihkan saat dimuat ulang
+          if (roomState && !transport.isHost) {
             transport.broadcast({ type: 'PLAYER_LEFT', playerId: transport.localPlayerId });
           }
         });
       }
 
-      function leaveCurrentRoom() {
-        if (roomState) {
-          transport.broadcast({ type: 'PLAYER_LEFT', playerId: transport.localPlayerId });
+      function leaveCurrentRoom(announce = true) {
+        rejoin.active = false;
+        const wasHost = transport.isHost;
+        const oldRoomId = transport.roomId;
+
+        if (roomState && announce) {
+          if (wasHost) {
+            transport.broadcast({ type: 'ROOM_CLOSED' });
+            Storage.set('hostRoom', null);
+          } else {
+            transport.broadcast({ type: 'PLAYER_LEFT', playerId: transport.localPlayerId });
+          }
+        } else if (wasHost) {
+          Storage.set('hostRoom', null);
         }
-        transport.cleanup();
+
+        // Beri waktu singkat agar pesan terakhir terkirim sebelum koneksi ditutup
+        if (announce) {
+          setTimeout(() => {
+            if (transport.roomId === oldRoomId) transport.cleanup();
+          }, 350);
+        } else {
+          transport.cleanup();
+        }
+
         roomState = null;
         activeHint = null;
         confettiParticles = [];
         if (animFrameId) cancelAnimationFrame(animFrameId);
         try { window.history.replaceState({}, '', window.location.pathname); } catch {}
+
+        const joinBtn = document.getElementById('confirmJoinBtn');
+        if (joinBtn) { joinBtn.disabled = false; joinBtn.textContent = 'Gabung Ruangan'; }
 
         document.getElementById('roomView').classList.remove('active');
         document.getElementById('joinView').classList.remove('active');
@@ -2967,15 +3306,14 @@
       function boot() {
         initTheme();
         bindEvents();
+        loadPeerJS(); // pemanasan pustaka jaringan
 
         const savedName = Storage.get('displayName', generateGuestName());
         document.getElementById('hostNameInput').value = savedName;
         document.getElementById('guestNameInput').value = savedName;
 
-        // Attempt autoplay of cozy instrumental music (default ON)
         music.tryStart();
 
-        // Check if opened via invitation link (?room=...)
         const params = new URLSearchParams(window.location.search);
         const invitedRoomId = params.get('room');
         if (invitedRoomId) {
@@ -2983,22 +3321,17 @@
             document.getElementById('homeView').classList.remove('active');
             document.getElementById('joinView').classList.add('active');
             document.getElementById('joinFormSection').style.display = 'none';
-            showJoinError('Invalid invitation link format.');
+            showJoinError('Format tautan undangan tidak valid.');
             return;
           }
 
+          // Jika ini ruangan milik kita sendiri (halaman dimuat ulang), pulihkan sebagai host
+          if (tryResumeHostRoom(invitedRoomId)) return;
+
           document.getElementById('homeView').classList.remove('active');
           document.getElementById('joinView').classList.add('active');
-          document.getElementById('joinRoomCodeBadge').textContent = `Room #${invitedRoomId}`;
-
-          document.getElementById('confirmJoinBtn').addEventListener('click', () => {
-            music.tryStart();
-            const playerName = (document.getElementById('guestNameInput').value || '').trim() || generateGuestName();
-            Storage.set('displayName', playerName);
-            document.getElementById('joinErrorBanner').classList.remove('visible');
-            document.getElementById('joinStatusMsg').textContent = 'Connecting to room & loading puzzle...';
-            transport.joinRoom(invitedRoomId, playerName);
-          });
+          document.getElementById('joinRoomCodeBadge').textContent = `Ruangan #${invitedRoomId}`;
+          bindJoinButton(invitedRoomId);
         }
       }
 
